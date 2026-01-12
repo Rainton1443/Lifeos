@@ -3,773 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LifeOS: 全方位个人管理系统方案</title>
+    <title>LifeOS | 个人全景管理系统</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
-    <!-- Chosen Palette: Warm Neutrals & Earth Tones -->
-    <!-- Primary Background: Stone-50 (#fafaf9) - Warm, paper-like -->
-    <!-- Text: Stone-800 (#292524) - Soft black -->
-    <!-- Accents: Sage Green (#84a98c), Muted Blue (#6b7280), Terracotta (#e07a5f), Sand (#d6ccc2) -->
-    
-    <!-- Application Structure Plan: 
-         1. **System Architecture (The "How"):** A visual breakdown of the recommended app ecosystem (Hub & Spoke model) to solve the cross-platform requirement.
-         2. **Unified Dashboard (The "View"):** A central interactive view simulating the end result of the system, showing key metrics from all 6 domains.
-         3. **Domain Modules (The "What"):** Dedicated tabs for each specific requirement (Finance, Fitness, Thesis, Career, CS, Recipes) with specific visualizations and interaction logic tailored to that domain's goals.
-         4. **Mobile-First Design:** Using Tailwind's grid/flex utilities to ensure the complex dashboard collapses gracefully into a scrollable mobile view, addressing the user's specific "PC & Mobile" need.
-    -->
-
-    <!-- Visualization & Content Choices:
-         1. **System Map (HTML/CSS Blocks):** To explain the multi-app integration strategy without SVG. Uses flexbox cards.
-         2. **Finance (Chart.js Pie & Line):** Visualizing asset allocation and net worth trends.
-         3. **Fitness (Chart.js Bar):** Tracking workout frequency and consistency.
-         4. **Thesis (HTML Progress Bars & Kanban):** Visualizing completion rates and task status (more effective than charts for project management).
-         5. **Job Hunting (Plotly Funnel):** Best way to visualize the conversion rate from application to offer.
-         6. **CS Skills (Chart.js Radar):** Standard industry visualization for skill matrices.
-         7. **Recipes (CSS Grid Cards):** Visual browsing experience with filtering interactions.
-    -->
-    
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', 'Noto Sans SC', sans-serif;
-            background-color: #fafaf9; /* stone-50 */
-            color: #292524; /* stone-800 */
-        }
-        
-        /* Custom Scrollbar for cleaner look */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f5f5f4; 
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #d6ccc2; 
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #a8a29e; 
-        }
-
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 100%;
-            margin: 0 auto;
-            /* Default height for mobile */
-            height: 300px;
-        }
-        
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 350px;
-            }
-        }
-
-        .card-shadow {
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-        }
-
-        .nav-item.active {
-            border-bottom: 2px solid #e07a5f;
-            color: #e07a5f;
-            font-weight: 600;
-        }
-        
-        /* Utility for radar chart container specifically */
-        .radar-container {
-            height: 400px;
-        }
-        
-        /* Kanban Board Styles */
-        .kanban-column {
-            min-height: 200px;
-        }
+        body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background-color: #fafaf9; color: #292524; }
+        .chart-container { position: relative; width: 100%; height: 300px; margin: 0 auto; }
+        .nav-item.active { border-bottom: 2px solid #e07a5f; color: #e07a5f; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
-    <!-- Header -->
     <header class="bg-white border-b border-stone-200 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 bg-stone-800 rounded flex items-center justify-center text-white font-bold">L</div>
-                    <h1 class="text-xl font-bold tracking-tight text-stone-800">LifeOS <span class="text-stone-400 font-normal hidden sm:inline">| 个人全景管理方案</span></h1>
+                    <h1 class="text-xl font-bold text-stone-800">LifeOS</h1>
                 </div>
-                <!-- Mobile Menu Button (Simulated via simple JS toggle in real app, here simplified layout) -->
-                <div class="text-sm text-stone-500">v2.0 规划蓝图</div>
+                <div class="text-sm text-stone-500">多端互通管理方案</div>
             </div>
-            
-            <!-- Navigation -->
-            <nav class="flex space-x-4 sm:space-x-8 overflow-x-auto pb-1 hide-scrollbar -mb-px" id="main-nav">
-                <button class="nav-item active whitespace-nowrap py-3 px-1 text-sm font-medium transition-colors" data-tab="dashboard">总览仪表盘</button>
-                <button class="nav-item whitespace-nowrap py-3 px-1 text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors" data-tab="architecture">系统架构方案</button>
-                <button class="nav-item whitespace-nowrap py-3 px-1 text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors" data-tab="finance">理财投资</button>
-                <button class="nav-item whitespace-nowrap py-3 px-1 text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors" data-tab="career">求职 & CS</button>
-                <button class="nav-item whitespace-nowrap py-3 px-1 text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors" data-tab="academic">论文进度</button>
-                <button class="nav-item whitespace-nowrap py-3 px-1 text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors" data-tab="life">健身 & 菜谱</button>
+            <nav class="flex space-x-6 overflow-x-auto pb-1" id="main-nav">
+                <button class="nav-item active py-3 px-1 text-sm transition-colors" onclick="switchTab('dashboard')">总览</button>
+                <button class="nav-item py-3 px-1 text-sm text-stone-500" onclick="switchTab('finance')">理财</button>
+                <button class="nav-item py-3 px-1 text-sm text-stone-500" onclick="switchTab('career')">求职/CS</button>
+                <button class="nav-item py-3 px-1 text-sm text-stone-500" onclick="switchTab('academic')">论文</button>
+                <button class="nav-item py-3 px-1 text-sm text-stone-500" onclick="switchTab('life')">健身/菜谱</button>
             </nav>
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-
-        <!-- ==================== DASHBOARD VIEW ==================== -->
-        <section id="dashboard" class="tab-content block animate-fade-in">
-            <div class="mb-6">
-                <h2 class="text-2xl font-bold text-stone-800">今日概览</h2>
-                <p class="text-stone-600 mt-1">这是您的 LifeOS "北极星" 视图。所有子系统的数据通过 API 或手动同步汇总于此，帮助您快速决策。</p>
-            </div>
-
-            <!-- Top Stats Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                <div class="bg-white p-5 rounded-lg card-shadow border border-stone-100">
-                    <div class="text-xs font-semibold text-stone-400 uppercase tracking-wider">本月理财结余</div>
-                    <div class="mt-2 text-2xl font-bold text-emerald-600">+¥12,450</div>
-                    <div class="text-sm text-stone-500 mt-1">达成率 85% <span class="text-emerald-500">↑</span></div>
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-stone-100">
+                    <div class="text-xs font-semibold text-stone-400 uppercase">理财结余</div>
+                    <div class="mt-2 text-2xl font-bold text-emerald-600">¥12,450</div>
                 </div>
-                <div class="bg-white p-5 rounded-lg card-shadow border border-stone-100">
-                    <div class="text-xs font-semibold text-stone-400 uppercase tracking-wider">论文剩余天数</div>
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-stone-100">
+                    <div class="text-xs font-semibold text-stone-400 uppercase">论文倒计时</div>
                     <div class="mt-2 text-2xl font-bold text-amber-600">42 天</div>
-                    <div class="text-sm text-stone-500 mt-1">当前阶段: <span class="text-stone-800">数据分析</span></div>
                 </div>
-                <div class="bg-white p-5 rounded-lg card-shadow border border-stone-100">
-                    <div class="text-xs font-semibold text-stone-400 uppercase tracking-wider">LeetCode 进度</div>
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-stone-100">
+                    <div class="text-xs font-semibold text-stone-400 uppercase">LeetCode</div>
                     <div class="mt-2 text-2xl font-bold text-blue-600">18/25</div>
-                    <div class="text-sm text-stone-500 mt-1">本周目标 (Medium)</div>
                 </div>
-                <div class="bg-white p-5 rounded-lg card-shadow border border-stone-100">
-                    <div class="text-xs font-semibold text-stone-400 uppercase tracking-wider">健身状态</div>
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-stone-100">
+                    <div class="text-xs font-semibold text-stone-400 uppercase">健身打卡</div>
                     <div class="mt-2 text-2xl font-bold text-rose-600">3 天</div>
-                    <div class="text-sm text-stone-500 mt-1">连续打卡</div>
                 </div>
             </div>
-
-            <!-- Main Dashboard Charts -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Main Activity Chart -->
-                <div class="bg-white p-6 rounded-lg card-shadow border border-stone-100 lg:col-span-2">
-                    <h3 class="text-lg font-semibold text-stone-800 mb-4">全域精力分配 (近7天)</h3>
-                    <div class="chart-container">
-                        <canvas id="energyChart"></canvas>
-                    </div>
-                </div>
-                
-                <!-- Quick Todo List -->
-                <div class="bg-white p-6 rounded-lg card-shadow border border-stone-100">
-                    <h3 class="text-lg font-semibold text-stone-800 mb-4">今日待办 (跨领域)</h3>
-                    <div class="space-y-3" id="dashboard-todos">
-                        <!-- Populated by JS -->
-                    </div>
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-100">
+                <h3 class="text-lg font-semibold mb-4">全域精力分配</h3>
+                <div class="chart-container">
+                    <canvas id="energyChart"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== ARCHITECTURE VIEW ==================== -->
-        <section id="architecture" class="tab-content hidden">
-            <div class="mb-8 max-w-3xl">
-                <h2 class="text-2xl font-bold text-stone-800">系统架构方案</h2>
-                <p class="text-stone-600 mt-2 text-lg">
-                    为了实现您的"多端互通"和"多领域覆盖"需求，推荐采用 <span class="font-semibold text-stone-900">"Notion + 垂直工具"</span> 的组合方案。
-                </p>
-                <p class="text-stone-500 mt-2 text-sm">
-                    核心逻辑：Notion 作为总控台（Dashboard）和文档库，垂直 APP 处理需要高频录入和专业计算的数据，通过 Widget 或定期复盘汇总。
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Column 1: Central Hub -->
-                <div class="space-y-4">
-                    <div class="p-4 bg-stone-800 text-white rounded-lg shadow-lg text-center">
-                        <div class="text-3xl mb-2">🧠</div>
-                        <h3 class="font-bold text-lg">核心中枢: Notion</h3>
-                        <p class="text-stone-300 text-sm mt-2">Dashboard, 论文文档, 求职追踪, 菜谱库</p>
-                        <div class="mt-3 text-xs bg-stone-700 py-1 rounded">PC/Mobile 数据展示层</div>
-                    </div>
-                    <div class="flex justify-center text-stone-300 text-2xl">↓</div>
-                    <div class="p-4 bg-white border-2 border-dashed border-stone-300 rounded-lg text-center">
-                        <div class="text-sm font-bold text-stone-500">API / 嵌入 / 定期复盘同步</div>
-                    </div>
+        <!-- FINANCE -->
+        <section id="finance" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold mb-4">资产配置</h3>
+                    <div class="chart-container"><canvas id="finPie"></canvas></div>
                 </div>
-
-                <!-- Column 2: Specialized Data Sources -->
-                <div class="col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Finance -->
-                    <div class="bg-white p-4 rounded-lg border-l-4 border-emerald-500 card-shadow">
-                        <h4 class="font-bold text-stone-800">💰 理财投资</h4>
-                        <p class="text-sm text-stone-500 mt-1">工具: <span class="font-medium text-emerald-700">Excel / MoneyWiz</span></p>
-                        <p class="text-xs text-stone-400 mt-2">原因: 复杂的净值计算和图表Notion无法胜任。每月将Excel截图或关键数字填入Notion。</p>
-                    </div>
-                    <!-- Fitness -->
-                    <div class="bg-white p-4 rounded-lg border-l-4 border-rose-500 card-shadow">
-                        <h4 class="font-bold text-stone-800">🏋️ 运动健身</h4>
-                        <p class="text-sm text-stone-500 mt-1">工具: <span class="font-medium text-rose-700">Hevy / Apple Health</span></p>
-                        <p class="text-xs text-stone-400 mt-2">原因: 撸铁需要专门的组数记录APP，跑步依赖手表。Notion只做周计划展示。</p>
-                    </div>
-                    <!-- CS/Thesis -->
-                    <div class="bg-white p-4 rounded-lg border-l-4 border-blue-500 card-shadow">
-                        <h4 class="font-bold text-stone-800">🎓 论文 & CS</h4>
-                        <p class="text-sm text-stone-500 mt-1">工具: <span class="font-medium text-blue-700">Obsidian + Zotero</span></p>
-                        <p class="text-xs text-stone-400 mt-2">原因: 本地Markdown适合代码管理和深度写作。Zotero管理文献。进度在Notion看板管理。</p>
-                    </div>
-                    <!-- Recipes -->
-                    <div class="bg-white p-4 rounded-lg border-l-4 border-amber-500 card-shadow">
-                        <h4 class="font-bold text-stone-800">🍳 菜谱记录</h4>
-                        <p class="text-sm text-stone-500 mt-1">工具: <span class="font-medium text-amber-700">Notion Database</span></p>
-                        <p class="text-xs text-stone-400 mt-2">原因: Notion的画廊视图(Gallery View)最适合带图菜谱，且Tag筛选方便。</p>
-                    </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold mb-4">净值走势</h3>
+                    <div class="chart-container"><canvas id="finLine"></canvas></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== FINANCE VIEW ==================== -->
-        <section id="finance" class="tab-content hidden">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-                <div>
-                    <h2 class="text-2xl font-bold text-stone-800">理财 & 投资中心</h2>
-                    <p class="text-stone-600 text-sm">资产配置监控与净值走势。</p>
+        <!-- CAREER -->
+        <section id="career" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold mb-4">CS 技能雷达</h3>
+                    <div class="chart-container"><canvas id="csRadar"></canvas></div>
                 </div>
-                <div class="mt-4 md:mt-0 flex gap-2">
-                    <button class="bg-emerald-600 text-white px-4 py-2 rounded text-sm hover:bg-emerald-700 transition" onclick="updateFinanceData()">模拟更新数据</button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Asset Allocation -->
-                <div class="bg-white p-6 rounded-lg card-shadow">
-                    <h3 class="text-lg font-semibold text-stone-800 mb-4">资产大类配置</h3>
-                    <div class="chart-container">
-                        <canvas id="financePieChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Net Worth Trend -->
-                <div class="bg-white p-6 rounded-lg card-shadow">
-                    <h3 class="text-lg font-semibold text-stone-800 mb-4">年度净值走势</h3>
-                    <div class="chart-container">
-                        <canvas id="financeLineChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Monthly Budget Table -->
-            <div class="mt-8 bg-white rounded-lg card-shadow overflow-hidden">
-                <div class="px-6 py-4 border-b border-stone-100">
-                    <h3 class="text-lg font-semibold text-stone-800">本月预算执行</h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm text-left">
-                        <thead class="bg-stone-50 text-stone-500 font-medium">
-                            <tr>
-                                <th class="px-6 py-3">科目</th>
-                                <th class="px-6 py-3">预算</th>
-                                <th class="px-6 py-3">实际</th>
-                                <th class="px-6 py-3">进度</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-stone-100">
-                            <tr>
-                                <td class="px-6 py-4 font-medium text-stone-800">餐饮 (含自炊)</td>
-                                <td class="px-6 py-4">¥2,500</td>
-                                <td class="px-6 py-4 text-amber-600">¥2,100</td>
-                                <td class="px-6 py-4">
-                                    <div class="w-24 bg-stone-200 rounded-full h-2">
-                                        <div class="bg-amber-500 h-2 rounded-full" style="width: 84%"></div>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4 font-medium text-stone-800">CS 技能提升 (课/书)</td>
-                                <td class="px-6 py-4">¥500</td>
-                                <td class="px-6 py-4">¥120</td>
-                                <td class="px-6 py-4">
-                                    <div class="w-24 bg-stone-200 rounded-full h-2">
-                                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 24%"></div>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4 font-medium text-stone-800">健身补剂/装备</td>
-                                <td class="px-6 py-4">¥800</td>
-                                <td class="px-6 py-4 text-rose-600">¥950</td>
-                                <td class="px-6 py-4">
-                                    <div class="w-24 bg-stone-200 rounded-full h-2">
-                                        <div class="bg-rose-500 h-2 rounded-full" style="width: 100%"></div>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold mb-4">求职进度漏斗</h3>
+                    <div id="jobFunnel" style="height: 300px;"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== CAREER & CS VIEW ==================== -->
-        <section id="career" class="tab-content hidden">
-            <div class="mb-6">
-                <h2 class="text-2xl font-bold text-stone-800">职业发展 & 技能树</h2>
-                <p class="text-stone-600 text-sm">CS 技能栈分析与求职漏斗管理。</p>
-            </div>
-
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <!-- CS Skills Radar -->
-                <div class="bg-white p-6 rounded-lg card-shadow">
-                    <h3 class="text-lg font-semibold text-stone-800 mb-2">CS 能力雷达图</h3>
-                    <p class="text-xs text-stone-500 mb-4">基于 LeetCode 表现与项目复杂度评估</p>
-                    <div class="chart-container radar-container flex justify-center items-center">
-                        <canvas id="csRadarChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Job Application Funnel -->
-                <div class="bg-white p-6 rounded-lg card-shadow flex flex-col">
-                    <h3 class="text-lg font-semibold text-stone-800 mb-2">求职转化漏斗</h3>
-                    <p class="text-xs text-stone-500 mb-4">投递 -> 面试 -> Offer 转化率追踪</p>
-                    <!-- Plotly Container -->
-                    <div id="jobFunnelChart" class="w-full flex-grow" style="min-height: 350px;"></div>
+        <!-- ACADEMIC -->
+        <section id="academic" class="tab-content">
+            <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+                <h3 class="font-bold mb-2">论文总体进度: 65%</h3>
+                <div class="w-full bg-stone-100 h-4 rounded-full">
+                    <div class="bg-amber-500 h-4 rounded-full" style="width: 65%"></div>
                 </div>
             </div>
-
-            <!-- Study Plan List -->
-            <div class="mt-8">
-                <h3 class="text-lg font-semibold text-stone-800 mb-4">本周刷题与学习计划</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-white p-4 rounded border-l-4 border-blue-500 card-shadow">
-                        <div class="flex justify-between items-start">
-                            <h4 class="font-bold text-stone-800">Dynamic Programming</h4>
-                            <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">High Priority</span>
-                        </div>
-                        <ul class="mt-3 text-sm text-stone-600 space-y-2">
-                            <li class="flex items-center gap-2"><input type="checkbox" checked disabled> <span>Climbing Stairs</span></li>
-                            <li class="flex items-center gap-2"><input type="checkbox" disabled> <span>Coin Change</span></li>
-                            <li class="flex items-center gap-2"><input type="checkbox" disabled> <span>Longest Increasing Subsequence</span></li>
-                        </ul>
-                    </div>
-                    <div class="bg-white p-4 rounded border-l-4 border-stone-400 card-shadow">
-                        <div class="flex justify-between items-start">
-                            <h4 class="font-bold text-stone-800">System Design</h4>
-                            <span class="px-2 py-1 bg-stone-100 text-stone-600 text-xs rounded">Medium</span>
-                        </div>
-                        <p class="text-sm text-stone-600 mt-2">阅读 "DDIA" 第 5 章: Replication。</p>
-                        <div class="mt-3 h-2 bg-stone-100 rounded-full">
-                            <div class="h-2 bg-stone-400 rounded-full" style="width: 40%"></div>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 rounded border-l-4 border-stone-300 card-shadow opacity-75">
-                        <div class="flex justify-between items-start">
-                            <h4 class="font-bold text-stone-800">Mock Interview</h4>
-                            <span class="px-2 py-1 bg-stone-100 text-stone-600 text-xs rounded">Scheduled</span>
-                        </div>
-                        <p class="text-sm text-stone-600 mt-2">周六晚 20:00 vs. Peer A.</p>
-                        <p class="text-sm text-stone-600">Focus: Graph Algorithms</p>
-                    </div>
-                </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-stone-100 p-4 rounded">待办: 总结与展望</div>
+                <div class="bg-blue-50 p-4 rounded">进行中: 实验分析</div>
+                <div class="bg-emerald-50 p-4 rounded">已完成: 模型架构</div>
             </div>
         </section>
 
-        <!-- ==================== ACADEMIC VIEW ==================== -->
-        <section id="academic" class="tab-content hidden">
-            <div class="mb-6">
-                <h2 class="text-2xl font-bold text-stone-800">论文进度管理</h2>
-                <p class="text-stone-600 text-sm">基于 Kanban 的任务流与甘特图概览。</p>
+        <!-- LIFE -->
+        <section id="life" class="tab-content">
+            <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+                <h3 class="font-bold mb-4">本月训练频率</h3>
+                <div class="chart-container"><canvas id="fitBar"></canvas></div>
             </div>
-
-            <!-- Overall Progress Bar -->
-            <div class="bg-white p-6 rounded-lg card-shadow mb-8">
-                <div class="flex justify-between items-end mb-2">
-                    <span class="font-bold text-stone-800">硕士毕业论文总体进度</span>
-                    <span class="text-2xl font-bold text-amber-600">65%</span>
-                </div>
-                <div class="w-full bg-stone-100 rounded-full h-4">
-                    <div class="bg-amber-500 h-4 rounded-full transition-all duration-1000" style="width: 65%"></div>
-                </div>
-                <div class="flex justify-between text-xs text-stone-400 mt-2">
-                    <span>开题</span>
-                    <span>文献综述</span>
-                    <span>数据收集</span>
-                    <span class="text-amber-600 font-bold">分析与撰写</span>
-                    <span>预答辩</span>
-                    <span>终稿</span>
-                </div>
-            </div>
-
-            <!-- Kanban Board -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- To Do -->
-                <div class="bg-stone-100 p-4 rounded-lg kanban-column">
-                    <h3 class="font-bold text-stone-600 mb-4 flex items-center justify-between">
-                        待开始 <span class="bg-stone-200 text-stone-600 text-xs px-2 py-1 rounded">3</span>
-                    </h3>
-                    <div class="space-y-3">
-                        <div class="bg-white p-3 rounded shadow-sm border border-stone-200">
-                            <div class="text-sm font-medium text-stone-800">第五章：总结与展望</div>
-                            <div class="mt-2 flex gap-2">
-                                <span class="text-xs bg-red-50 text-red-600 px-1 rounded">Priority</span>
-                            </div>
-                        </div>
-                        <div class="bg-white p-3 rounded shadow-sm border border-stone-200">
-                            <div class="text-sm font-medium text-stone-800">参考文献格式统一清洗</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- In Progress -->
-                <div class="bg-blue-50 p-4 rounded-lg kanban-column">
-                    <h3 class="font-bold text-blue-800 mb-4 flex items-center justify-between">
-                        进行中 <span class="bg-blue-200 text-blue-800 text-xs px-2 py-1 rounded">2</span>
-                    </h3>
-                    <div class="space-y-3">
-                        <div class="bg-white p-3 rounded shadow-sm border-l-4 border-blue-500">
-                            <div class="text-sm font-medium text-stone-800">第四章：实验结果分析</div>
-                            <p class="text-xs text-stone-500 mt-1">需补全 Case Study 图表</p>
-                        </div>
-                        <div class="bg-white p-3 rounded shadow-sm border-l-4 border-blue-500">
-                            <div class="text-sm font-medium text-stone-800">Review 导师反馈意见</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Done -->
-                <div class="bg-emerald-50 p-4 rounded-lg kanban-column">
-                    <h3 class="font-bold text-emerald-800 mb-4 flex items-center justify-between">
-                        已完成 <span class="bg-emerald-200 text-emerald-800 text-xs px-2 py-1 rounded">5</span>
-                    </h3>
-                    <div class="space-y-3 opacity-75">
-                        <div class="bg-white p-3 rounded shadow-sm line-through text-stone-400">
-                            <div class="text-sm font-medium">第三章：模型架构</div>
-                        </div>
-                        <div class="bg-white p-3 rounded shadow-sm line-through text-stone-400">
-                            <div class="text-sm font-medium">数据预处理脚本 V2</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== LIFE (Fitness & Recipes) VIEW ==================== -->
-        <section id="life" class="tab-content hidden">
-            
-            <!-- Fitness Section -->
-            <div class="mb-10">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-stone-800">运动健身</h2>
-                    <span class="text-sm bg-rose-100 text-rose-700 px-3 py-1 rounded-full">目标: 增肌减脂 / 75kg</span>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="lg:col-span-2 bg-white p-6 rounded-lg card-shadow">
-                        <h3 class="text-lg font-semibold text-stone-800 mb-4">本月训练频率</h3>
-                        <div class="chart-container">
-                            <canvas id="fitnessChart"></canvas>
-                        </div>
-                    </div>
-                    <div class="bg-white p-6 rounded-lg card-shadow">
-                        <h3 class="text-lg font-semibold text-stone-800 mb-4">体测数据记录</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-stone-500">体重 (kg)</span>
-                                    <span class="font-bold text-stone-800">76.5 <span class="text-xs text-green-500">↓ 0.5</span></span>
-                                </div>
-                                <div class="w-full bg-stone-100 h-2 rounded-full"><div class="bg-rose-500 h-2 rounded-full" style="width: 80%"></div></div>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-stone-500">体脂率 (%)</span>
-                                    <span class="font-bold text-stone-800">18.2%</span>
-                                </div>
-                                <div class="w-full bg-stone-100 h-2 rounded-full"><div class="bg-rose-400 h-2 rounded-full" style="width: 45%"></div></div>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-stone-500">卧推 1RM (kg)</span>
-                                    <span class="font-bold text-stone-800">85</span>
-                                </div>
-                                <div class="w-full bg-stone-100 h-2 rounded-full"><div class="bg-rose-300 h-2 rounded-full" style="width: 70%"></div></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recipes Section -->
-            <div>
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                    <h2 class="text-2xl font-bold text-stone-800">私房菜谱库</h2>
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1 rounded border border-stone-300 text-sm text-stone-600 hover:bg-stone-100 filter-btn active" data-filter="all">全部</button>
-                        <button class="px-3 py-1 rounded border border-stone-300 text-sm text-stone-600 hover:bg-stone-100 filter-btn" data-filter="fitness">减脂餐</button>
-                        <button class="px-3 py-1 rounded border border-stone-300 text-sm text-stone-600 hover:bg-stone-100 filter-btn" data-filter="quick">快手菜</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="recipe-grid">
-                    <!-- Recipe Cards (Generated by JS) -->
-                </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="recipeGrid">
+                <!-- Recipes here -->
             </div>
         </section>
 
     </main>
 
     <script>
-        // State Management
-        const state = {
-            currentTab: 'dashboard',
-            recipes: [
-                { title: '鸡胸肉燕麦碗', tags: ['fitness', 'quick'], kcal: 450, time: '15min', color: 'bg-emerald-100' },
-                { title: '番茄牛腩煲', tags: ['meal-prep'], kcal: 600, time: '90min', color: 'bg-red-100' },
-                { title: '清蒸鲈鱼', tags: ['fitness', 'dinner'], kcal: 300, time: '20min', color: 'bg-blue-100' },
-                { title: '全麦三明治', tags: ['quick', 'breakfast'], kcal: 350, time: '5min', color: 'bg-amber-100' },
-                { title: '蒜蓉西蓝花', tags: ['fitness', 'side'], kcal: 120, time: '10min', color: 'bg-green-100' },
-            ],
-            todos: [
-                { text: '整理论文参考文献', tag: 'Academic', color: 'text-amber-600' },
-                { text: 'LeetCode 每日一题', tag: 'CS', color: 'text-blue-600' },
-                { text: '记账：周末超市采购', tag: 'Finance', color: 'text-emerald-600' },
-                { text: '胸肌训练日', tag: 'Fitness', color: 'text-rose-600' }
-            ]
-        };
-
-        // DOM Elements
-        const navItems = document.querySelectorAll('.nav-item');
-        const sections = document.querySelectorAll('.tab-content');
-        
-        // --- Navigation Logic ---
-        navItems.forEach(item => {
-            item.addEventListener('click', () => {
-                // Update Nav UI
-                navItems.forEach(nav => nav.classList.remove('active', 'text-stone-800'));
-                navItems.forEach(nav => nav.classList.add('text-stone-500'));
-                item.classList.add('active', 'text-stone-800');
-                item.classList.remove('text-stone-500');
-
-                // Switch Content
-                const targetId = item.getAttribute('data-tab');
-                sections.forEach(sec => sec.classList.add('hidden'));
-                document.getElementById(targetId).classList.remove('hidden');
-                
-                // Trigger chart resize manually if needed
-                window.dispatchEvent(new Event('resize'));
-            });
-        });
-
-        // --- Recipe Filtering ---
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => {
-                    b.classList.remove('bg-stone-800', 'text-white');
-                    b.classList.add('bg-white', 'text-stone-600');
-                });
-                btn.classList.remove('bg-white', 'text-stone-600');
-                btn.classList.add('bg-stone-800', 'text-white');
-                renderRecipes(btn.getAttribute('data-filter'));
-            });
-        });
-
-        function renderRecipes(filter) {
-            const grid = document.getElementById('recipe-grid');
-            grid.innerHTML = '';
-            
-            const filtered = filter === 'all' 
-                ? state.recipes 
-                : state.recipes.filter(r => r.tags.includes(filter));
-
-            filtered.forEach(r => {
-                const card = document.createElement('div');
-                card.className = 'bg-white rounded-lg card-shadow overflow-hidden hover:shadow-md transition';
-                card.innerHTML = `
-                    <div class="h-32 ${r.color} flex items-center justify-center text-4xl">🥘</div>
-                    <div class="p-4">
-                        <h4 class="font-bold text-stone-800">${r.title}</h4>
-                        <div class="flex gap-2 mt-2 mb-3">
-                            ${r.tags.map(t => `<span class="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded">${t}</span>`).join('')}
-                        </div>
-                        <div class="flex justify-between text-xs text-stone-400 border-t border-stone-100 pt-3">
-                            <span>🔥 ${r.kcal} kcal</span>
-                            <span>⏱️ ${r.time}</span>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active', 'text-stone-800'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active', 'text-stone-800');
+            window.dispatchEvent(new Event('resize'));
         }
 
-        // --- Render Dashboard Todos ---
-        function renderTodos() {
-            const container = document.getElementById('dashboard-todos');
-            state.todos.forEach(todo => {
-                const div = document.createElement('div');
-                div.className = 'flex items-center gap-3 p-3 bg-stone-50 rounded border border-stone-100';
-                div.innerHTML = `
-                    <input type="checkbox" class="w-4 h-4 text-stone-600 rounded border-stone-300 focus:ring-stone-500">
-                    <div class="flex-1 text-sm font-medium text-stone-700">${todo.text}</div>
-                    <span class="text-xs font-bold ${todo.color}">${todo.tag}</span>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        // --- Charts Initialization ---
-        document.addEventListener('DOMContentLoaded', () => {
-            renderRecipes('all');
-            renderTodos();
-
-            // 1. Dashboard Energy Chart (Radar/Line Hybrid)
-            const ctxEnergy = document.getElementById('energyChart').getContext('2d');
-            new Chart(ctxEnergy, {
+        window.onload = function() {
+            // Energy Chart
+            new Chart(document.getElementById('energyChart'), {
                 type: 'line',
-                data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                    datasets: [{
-                        label: 'Focus Hours',
-                        data: [6, 8, 7.5, 9, 5, 3, 4],
-                        borderColor: '#e07a5f',
-                        backgroundColor: 'rgba(224, 122, 95, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }, {
-                        label: 'Fitness (Mins)',
-                        data: [0, 60, 45, 60, 0, 90, 0],
-                        borderColor: '#84a98c',
-                        borderDash: [5, 5],
-                        tension: 0.2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: { y: { beginAtZero: true } }
-                }
+                data: { labels: ['周一','周二','周三','周四','周五','周六','周日'], datasets: [{ label: '专注工时', data: [6, 8, 7, 9, 5, 2, 4], borderColor: '#e07a5f', fill: true, backgroundColor: 'rgba(224,122,95,0.1)' }] },
+                options: { maintainAspectRatio: false }
             });
 
-            // 2. Finance Pie Chart
-            const ctxFinPie = document.getElementById('financePieChart').getContext('2d');
-            new Chart(ctxFinPie, {
+            // Finance Charts
+            new Chart(document.getElementById('finPie'), {
                 type: 'doughnut',
-                data: {
-                    labels: ['A股/基金', '美股/ETF', '现金/存款', '固收理财'],
-                    datasets: [{
-                        data: [30, 25, 15, 30],
-                        backgroundColor: ['#e07a5f', '#3d405b', '#f4f1de', '#81b29a']
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'right' } }
-                }
+                data: { labels: ['基金','股票','现金','理财'], datasets: [{ data: [40, 20, 10, 30], backgroundColor: ['#e07a5f','#3d405b','#f4f1de','#81b29a'] }] },
+                options: { maintainAspectRatio: false }
             });
 
-            // 3. Finance Line Chart
-            const ctxFinLine = document.getElementById('financeLineChart').getContext('2d');
-            new Chart(ctxFinLine, {
+            new Chart(document.getElementById('finLine'), {
                 type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                    datasets: [{
-                        label: '总净值 (万元)',
-                        data: [12.5, 13.2, 12.8, 14.0, 14.5, 15.2],
-                        borderColor: '#3d405b',
-                        tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } }
-                }
+                data: { labels: ['1月','2月','3月','4月'], datasets: [{ label: '净值', data: [10, 11, 10.5, 12], borderColor: '#3d405b' }] },
+                options: { maintainAspectRatio: false }
             });
 
-            // 4. CS Radar Chart
-            const ctxRadar = document.getElementById('csRadarChart').getContext('2d');
-            new Chart(ctxRadar, {
+            // CS Radar
+            new Chart(document.getElementById('csRadar'), {
                 type: 'radar',
-                data: {
-                    labels: ['Algorithms', 'System Design', 'Frontend', 'Backend', 'Database', 'Soft Skills'],
-                    datasets: [{
-                        label: 'Current Level',
-                        data: [80, 50, 40, 70, 65, 60],
-                        fill: true,
-                        backgroundColor: 'rgba(61, 64, 91, 0.2)',
-                        borderColor: '#3d405b',
-                        pointBackgroundColor: '#3d405b'
-                    }, {
-                        label: 'Target (P6/L4)',
-                        data: [90, 75, 50, 85, 80, 75],
-                        fill: false,
-                        borderColor: '#e07a5f',
-                        borderDash: [5, 5]
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: { r: { beginAtZero: true, max: 100 } }
-                }
+                data: { labels: ['算法','系统设计','前端','后端','数据库','软技能'], datasets: [{ label: '当前水平', data: [85, 60, 40, 75, 70, 65], backgroundColor: 'rgba(61,64,91,0.2)', borderColor: '#3d405b' }] },
+                options: { maintainAspectRatio: false }
             });
 
-            // 5. Fitness Bar Chart
-            const ctxFit = document.getElementById('fitnessChart').getContext('2d');
-            new Chart(ctxFit, {
-                type: 'bar',
-                data: {
-                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                    datasets: [{
-                        label: 'Strength (Times)',
-                        data: [3, 4, 3, 5],
-                        backgroundColor: '#e07a5f'
-                    }, {
-                        label: 'Cardio (Times)',
-                        data: [2, 1, 2, 1],
-                        backgroundColor: '#81b29a'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: { stacked: true },
-                        y: { stacked: true, beginAtZero: true }
-                    }
-                }
-            });
-
-            // 6. Job Funnel Chart (Plotly)
-            const funnelData = [{
+            // Job Funnel
+            Plotly.newPlot('jobFunnel', [{
                 type: 'funnel',
-                y: ["Applications", "Online Assessment", "Phone Screen", "Onsite", "Offers"],
-                x: [120, 60, 25, 8, 2],
-                textinfo: "value+percent initial",
-                hoverinfo: "percent previous+percent initial",
-                marker: {
-                    color: ["#3d405b", "#6b7280", "#84a98c", "#e07a5f", "#f2cc8f"]
-                }
-            }];
-            
-            const funnelLayout = {
-                margin: {l: 120, r: 20, t: 20, b: 20},
-                funnelmode: "stack",
-                showlegend: false,
-                paper_bgcolor: 'rgba(0,0,0,0)',
-                plot_bgcolor: 'rgba(0,0,0,0)',
-                font: { family: 'Inter' }
-            };
+                y: ["投递", "测验", "面试", "Offer"],
+                x: [100, 50, 10, 2],
+                marker: {color: ["#3d405b", "#84a98c", "#e07a5f", "#f2cc8f"]}
+            }], {margin: {l: 100, r: 20, t: 20, b: 20}, paper_bgcolor: 'rgba(0,0,0,0)'});
 
-            Plotly.newPlot('jobFunnelChart', funnelData, funnelLayout, {displayModeBar: false, responsive: true});
-        });
-
-        // Simulating Data Update
-        function updateFinanceData() {
-            alert("正在从 API 同步最新市场数据...\n(模拟: 更新了图表数据)");
-            // In a real app, this would fetch JSON and chart.update()
+            // Fitness Bar
+            new Chart(document.getElementById('fitBar'), {
+                type: 'bar',
+                data: { labels: ['W1','W2','W3','W4'], datasets: [{ label: '训练次数', data: [3, 5, 4, 2], backgroundColor: '#e07a5f' }] },
+                options: { maintainAspectRatio: false }
+            });
         }
     </script>
 </body>
