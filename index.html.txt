@@ -1,174 +1,56 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LifeOS 个人管理系统</title>
+    <title>我的 LifeOS</title>
     <style>
-        :root {
-            --bg: #fafaf9;
-            --stone-800: #292524;
-            --stone-500: #78716c;
-            --accent: #e07a5f;
-            --white: #ffffff;
-        }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            background-color: var(--bg); 
-            color: var(--stone-800);
+        body {
+            font-family: sans-serif;
+            background-color: #f4f4f9;
             margin: 0;
-            line-height: 1.5;
-        }
-        header {
-            background: var(--white);
-            border-bottom: 1px solid #e7e5e4;
-            padding: 1rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .nav-scroll {
             display: flex;
-            overflow-x: auto;
-            gap: 1.5rem;
-            padding-top: 0.5rem;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
         }
-        .nav-item {
-            border: none;
-            background: none;
-            color: var(--stone-500);
-            padding: 0.5rem 0;
-            white-space: nowrap;
-            cursor: pointer;
-            font-size: 0.9rem;
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 90%;
         }
-        .nav-item.active {
-            color: var(--accent);
-            border-bottom: 2px solid var(--accent);
+        h1 { color: #333; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .item {
+            background: #eef2ff;
+            padding: 15px;
+            border-radius: 8px;
             font-weight: bold;
-        }
-        main { padding: 1.5rem; max-width: 800px; margin: 0 auto; }
-        .card {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .stat-label { font-size: 0.75rem; color: var(--stone-500); text-transform: uppercase; }
-        .stat-value { font-size: 1.5rem; font-weight: bold; margin-top: 0.25rem; }
-        .progress-bar {
-            height: 8px;
-            background: #f5f5f4;
-            border-radius: 4px;
-            overflow: hidden;
-            margin: 1rem 0;
-        }
-        .progress-fill { height: 100%; background: var(--accent); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .tag {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            background: #f5f5f4;
-            margin-right: 4px;
+            color: #4f46e5;
         }
     </style>
 </head>
 <body>
-
-    <header>
-        <div style="font-weight: bold; font-size: 1.2rem;">LifeOS Dashboard</div>
-        <div class="nav-scroll">
-            <button class="nav-item active" onclick="showTab('t1', this)">概览</button>
-            <button class="nav-item" onclick="showTab('t2', this)">财务</button>
-            <button class="nav-item" onclick="showTab('t3', this)">学术/CS</button>
-            <button class="nav-item" onclick="showTab('t4', this)">生活</button>
+    <div class="container">
+        <h1>🚀 我的 LifeOS 已上线</h1>
+        <p>这是您的个人管理系统初始版本</p>
+        <div class="grid">
+            <div class="item">💰 理财中...</div>
+            <div class="item">📚 论文中...</div>
+            <div class="item">🏋️ 健身中...</div>
+            <div class="item">💻 编程中...</div>
         </div>
-    </header>
-
-    <main>
-        <!-- 概览 -->
-        <div id="t1" class="tab-content active">
-            <div class="grid">
-                <div class="card">
-                    <div class="stat-label">理财结余</div>
-                    <div class="stat-value" style="color: #10b981;">¥12.4k</div>
-                </div>
-                <div class="card">
-                    <div class="stat-label">论文进度</div>
-                    <div class="stat-value" style="color: #f59e0b;">65%</div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="stat-label">今日核心任务</div>
-                <p style="font-size: 0.9rem;">• 完善论文第三章实验结果<br>• LeetCode 每日一题<br>• 晚上 19:00 健身房</p>
-            </div>
-        </div>
-
-        <!-- 财务 -->
-        <div id="t2" class="tab-content">
-            <div class="card">
-                <h3>资产概览</h3>
-                <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
-                    <span>股市/基金</span><span>60%</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" style="width: 60%;"></div></div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
-                    <span>现金/存款</span><span>40%</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" style="width: 40%; background: #78716c;"></div></div>
-            </div>
-        </div>
-
-        <!-- 学术/CS -->
-        <div id="t3" class="tab-content">
-            <div class="card">
-                <h3>论文看板</h3>
-                <div class="tag">进行中</div> <span style="font-size: 0.9rem;">第四章数据分析</span>
-                <div class="progress-bar"><div class="progress-fill" style="width: 80%; background: #3b82f6;"></div></div>
-            </div>
-            <div class="card">
-                <h3>CS 技能树</h3>
-                <div style="font-size: 0.85rem;">
-                    Python: ★★★★☆<br>
-                    算法/数据结构: ★★★★☆<br>
-                    前端开发: ★★★☆☆
-                </div>
-            </div>
-        </div>
-
-        <!-- 生活 -->
-        <div id="t4" class="tab-content">
-            <div class="card">
-                <h3>健身打卡</h3>
-                <div style="display: flex; gap: 4px;">
-                    <div style="width:20px;height:20px;background:var(--accent);border-radius:2px;"></div>
-                    <div style="width:20px;height:20px;background:var(--accent);border-radius:2px;"></div>
-                    <div style="width:20px;height:20px;background:var(--accent);border-radius:2px;"></div>
-                    <div style="width:20px;height:20px;background:#e7e5e4;border-radius:2px;"></div>
-                </div>
-                <p style="font-size: 0.8rem; color: var(--stone-500);">本周已训练 3 次</p>
-            </div>
-            <div class="card">
-                <h3>私房菜谱</h3>
-                <div class="tag">减脂</div> 鸡胸肉燕麦碗<br>
-                <div class="tag">快手</div> 番茄牛腩煲
-            </div>
-        </div>
-    </main>
-
-    <script>
-        function showTab(id, btn) {
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            btn.classList.add('active');
-        }
-    </script>
+        <p style="margin-top: 20px; color: #666; font-size: 0.8rem;">
+            提示：如果看到这个页面，说明您的 GitHub Pages 部署完全成功！
+        </p>
+    </div>
 </body>
 </html>
